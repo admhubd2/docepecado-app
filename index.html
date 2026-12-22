@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doce Pecado · Financeiro</title>
+<meta name="theme-color" content="#0B3A67">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DP Financeiro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#0B3A67;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0B3A67;color:#fff;text-align:center;padding:24px}
+  #capa img{width:240px;max-width:70vw}
+  #capa .giro{width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  #capa p{margin:0;max-width:380px;line-height:1.45;font-size:15px}
+  #capa .acoes{display:none;flex-direction:column;gap:10px;width:100%;max-width:300px}
+  #capa a,#capa button{display:block;padding:12px 16px;border-radius:10px;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer;border:0}
+  #capa button{background:#fff;color:#0B3A67}
+  #capa a{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+</style>
+</head>
+<body>
+<div id="capa" role="status" aria-live="polite">
+  <img src="logo.png" alt="Doce Pecado">
+  <div class="giro" id="giro"></div>
+  <p id="msg">Abrindo o financeiro…</p>
+  <div class="acoes" id="acoes">
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+    <a id="abrir" rel="noopener">Abrir pelo link do Google</a>
+  </div>
+</div>
+<script>
+  /* Financeiro Doce Pecado · aplicativo
+     O aplicativo busca a tela e conversa com o servidor SEM a conta Google do navegador (sem cookies).
+     Assim o sistema abre em qualquer aparelho, com quantas contas Google estiverem logadas,
+     e não se mistura com os outros sistemas: o login dele fica guardado com nome próprio.
+     Se a implantação mudar, troque só o endereço abaixo (o link que termina em /exec). */
+  const LINK = 'https://script.google.com/macros/s/AKfycbyvTmKe6Yixe6nK-M7qpBl2QAP6OSMOh4xmcFD3yOz4Eo2LnfB7jSrHGaZNqYYKSB0yBg/exec';
+  // aceita o link como o Google mostra, mesmo com o nome do domínio no meio (…/a/macros/dominio/s/…)
+  const SISTEMA = LINK.trim().replace(/[?#].*$/, '').replace(/\/a\/macros\/[^/]+\/s\//, '/macros/s/');
+  function falhou(motivo, semLink) {
+    document.getElementById('giro').style.display = 'none';
+    document.getElementById('msg').innerHTML = (semLink === 'outro' ? 'Este aplicativo está ligado ao sistema errado.' : semLink ? 'O aplicativo ainda não foi ligado ao sistema.' : 'Não deu para abrir o sistema agora. Confira a internet e toque em <b>Tentar de novo</b>.')
+      + (motivo ? '<br><br><small style="opacity:.75">' + motivo + '</small>' : '');
+    document.getElementById('acoes').style.display = 'flex';
+    if (semLink) document.getElementById('abrir').style.display = 'none';
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SISTEMA)) {
+    falhou('Falta colocar, no arquivo index.html do aplicativo, o link do sistema (o que termina em /exec).', true);
+  } else {
+    document.getElementById('abrir').href = SISTEMA;
+    const limite = setTimeout(() => falhou('O servidor demorou para responder.'), 45000);
+    fetch(SISTEMA + '?tela=1', { credentials: 'omit', cache: 'no-store', redirect: 'follow' })
+      .then(r => { if (!r.ok) throw new Error('Resposta ' + r.status); return r.text(); })
+      .then(html => {
+        if (html.indexOf('VERSAO_TELA') < 0) throw new Error('A resposta não é a tela do sistema.');
+        if (html.indexOf('docepecado_fin_token') < 0) { clearTimeout(limite); falhou('O link colocado no arquivo index.html do aplicativo não é o do Financeiro Doce Pecado.', 'outro'); return null; }
+        clearTimeout(limite);
+        const extra = '<script>window.HUBD2_API=' + JSON.stringify(SISTEMA) + ';<\/script>'
+          + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+          + '<meta name="theme-color" content="#0B3A67"><link rel="manifest" href="manifest.webmanifest">'
+          + '<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">';
+        window.HUBD2_API = SISTEMA;
+        const pagina = html.replace(/<meta name="viewport"[^>]*>/i, '').replace(/<head>/i, '<head>' + extra);
+        document.open(); document.write(pagina); document.close();
+      })
+      .catch(e => { clearTimeout(limite); falhou(e && e.message ? e.message : ''); });
+  }
+</script>
+</body>
+</html>
