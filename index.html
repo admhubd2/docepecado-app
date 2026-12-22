@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DP Financeiro">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icone-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="docepecado-32.png">
+<link rel="apple-touch-icon" href="docepecado-apple.png">
 <style>
   html,body{margin:0;height:100%;background:#0B3A67;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   #capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0B3A67;color:#fff;text-align:center;padding:24px}
@@ -66,7 +66,7 @@
         const extra = '<script>window.HUBD2_API=' + JSON.stringify(SISTEMA) + ';<\/script>'
           + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
           + '<meta name="theme-color" content="#0B3A67"><link rel="manifest" href="manifest.webmanifest">'
-          + '<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">';
+          + '<link rel="icon" href="docepecado-32.png"><link rel="apple-touch-icon" href="docepecado-apple.png">';
         window.HUBD2_API = SISTEMA;
         const pagina = html.replace(/<meta name="viewport"[^>]*>/i, '').replace(/<head>/i, '<head>' + extra);
         document.open(); document.write(pagina); document.close();
